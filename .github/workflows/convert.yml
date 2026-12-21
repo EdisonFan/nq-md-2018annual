@@ -13,9 +13,9 @@ on:
         required: true
         default: '200'
       upload_drive:
-        description: '是否同时上传网盘 (默认关闭; 开启会降低稳定性)'
+        description: '是否同时上传网盘 (默认开启; 5并发低限流风险)'
         required: false
-        default: 'false'
+        default: 'true'
   push:
     branches: [main]
     paths:
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 5
       matrix:
         code: ${{ fromJSON(needs.pick.outputs.codes) }}
     steps:
@@ -100,7 +100,7 @@ jobs:
           QUARK_DEVICE_ID: ${{ secrets.QUARK_DEVICE_ID }}
           MD_FID: ${{ secrets.MD_FID }}
           PDF_FID: ${{ secrets.PDF_FID }}
-          UPLOAD_DRIVE: ${{ inputs.upload_drive }}
+          UPLOAD_DRIVE: ${{ inputs.upload_drive || 'true' }}
         run: python3 convert_one.py "${{ matrix.code }}" --workdir work
 
       - name: 归档本job产物
