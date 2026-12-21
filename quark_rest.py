@@ -140,6 +140,9 @@ class QuarkRest:
                 time.sleep(2 * (attempt + 1))
                 continue
             d = pre.get('data') or {}
+            # 同名文件已存在时, 服务端直接复用并 finish=True, 无 task_id —— 视为成功(幂等)
+            if d.get('finish') and d.get('same_path_file_reused'):
+                return {'status': 0, 'data': d, '_reused': True}
             if not d.get('task_id'):
                 last_err = f'upload_pre 无 task_id: {str(d)[:160]}'
                 time.sleep(2 * (attempt + 1))
